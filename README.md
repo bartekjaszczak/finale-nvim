@@ -18,7 +18,7 @@ If you don't want any customisations, there's no need to call `setup()`. Simply 
 
 ```lua
 {
-    "https://gitlab.com/bartekjaszczak/finale-nvim",
+    "bartekjaszczak/finale-nvim",
 
     priority = 1000,
     config = function()
@@ -37,7 +37,7 @@ Colours can be overridden and some formatting (bold, italics) adjusted. You'll n
 
 ````lua
 {
-    "https://gitlab.com/bartekjaszczak/finale-nvim",
+    "bartekjaszczak/finale-nvim",
 
     priority = 1000,
 
