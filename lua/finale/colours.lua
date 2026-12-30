@@ -191,7 +191,7 @@ return {
             fg = "#c47138",
         },
         variable = {
-            fg = "#cec3ac",
+            fg = "#efe3cc",
         },
         global_variable = {
             fg = "#efe3cc",
@@ -201,7 +201,7 @@ return {
             fg = "#efe3cc",
         },
         field = {
-            fg = "#cec3ac",
+            fg = "#efe3cc",
         },
         self = {
             fg = "#aca396",
@@ -217,7 +217,7 @@ return {
             italic = true,
         },
         doc_comment = {
-            fg = "#aca396",
+            fg = "#8b8275",
             italic = true,
         },
         switched_off = {

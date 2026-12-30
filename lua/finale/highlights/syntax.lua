@@ -131,7 +131,7 @@ return function(c)
         ["@lsp.typemod.variable.globalScope"] = code.global_variable,
         ["@lsp.typemod.variable.fileScope"] = code.global_variable,
         ["@lsp.mod.attribute"] = code.attribute, -- everything inside #[...]
-        ["@lsp.mod.mutable"] = { underline = true },
+        ["@lsp.typemod.variable.mutable"] = { underline = true }, -- not `self` or the methods that change it
         ["@lsp.mod.abstract"] = { italic = true },
         ["@lsp.mod.virtual"] = { italic = true },
     }
