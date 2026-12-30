@@ -1,44 +1,23 @@
-local colours = require("finale.colours")
-local theme = require("finale.theme")
-theme = theme.get_theme(colours)
+local c = require("finale.colours")
 
-local finale = {}
+local function mode(colour)
+    return { a = { fg = c.greys[1], bg = colour, gui = "bold" } }
+end
 
-finale.normal = {
-    a = { bg = theme.syntax.h1, fg = theme.ui.bg_neutral, gui = "bold" },
-    b = { bg = theme.ui.bg_weak, fg = theme.syntax.h1 },
-    c = { bg = theme.ui.bg_strong, fg = theme.ui.fg, gui = "bold" },
+local theme = {
+    normal = mode(c.roles.accent.main),
+    insert = mode(c.hues.green.main),
+    visual = mode(c.hues.violet.main),
+    command = mode(c.hues.blue.main),
+    replace = mode(c.hues.red.main),
+    terminal = mode(c.hues.orange.main),
+    inactive = {
+        a = { fg = c.greys[8], bg = c.greys[3] },
+        b = { fg = c.greys[8], bg = c.greys[1] },
+        c = { fg = c.greys[8], bg = c.greys[1] },
+    },
 }
+theme.normal.b = { fg = c.greys[9], bg = c.greys[4] }
+theme.normal.c = { fg = c.greys[9], bg = c.greys[1] }
 
-finale.insert = {
-    a = { bg = theme.syntax.h2, fg = theme.ui.bg_neutral, gui = "bold" },
-    b = { bg = theme.ui.bg_weak, fg = theme.syntax.h1 },
-}
-
-finale.command = {
-    a = { bg = theme.syntax.h4, fg = theme.ui.bg_neutral, gui = "bold" },
-    b = { bg = theme.ui.bg_weak, fg = theme.syntax.h1 },
-}
-
-finale.visual = {
-    a = { bg = theme.syntax.h6, fg = theme.ui.bg_neutral, gui = "bold" },
-    b = { bg = theme.ui.bg_weak, fg = theme.syntax.h1 },
-}
-
-finale.replace = {
-    a = { bg = theme.syntax.h5, fg = theme.ui.bg_neutral, gui = "bold" },
-    b = { bg = theme.ui.bg_weak, fg = theme.syntax.h1 },
-}
-
-finale.terminal = {
-    a = { bg = theme.syntax.h3, fg = theme.ui.bg_neutral, gui = "bold" },
-    b = { bg = theme.ui.bg_weak, fg = theme.syntax.h1 },
-}
-
-finale.inactive = {
-    a = { bg = theme.ui.grey_weak, fg = theme.ui.bg_neutral, gui = "bold" },
-    b = { bg = theme.ui.bg_weak, fg = theme.ui.grey_weak },
-    c = { bg = theme.ui.bg_strong, fg = theme.ui.grey_strong },
-}
-
-return finale
+return theme

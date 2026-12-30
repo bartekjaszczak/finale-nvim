@@ -1,20 +1,17 @@
 # finale-nvim
 
-**finale** is a refined dark theme for Neovim, balancing vivid and pastel tones with a focus on readability and comfort. Designed for contrast, finale offers a polished aesthetic that builds on my previous themes.
+**finale** is a warm, calm dark theme for Neovim with gold at its centre. Most of the code stays in quiet greys, so the parts that matter stand out: definitions, types and the words that steer the flow.
 
 ## Features
 
-- 10 carefully selected accent colours, along with 10 pastel variations
-- Supports **tree-sitter** highlighting as well as **semantic tokens**
-- Supports some major plugins (feel free to open an issue if you'd like your plugin supported)
-- Includes themes for **lualine** and **barbecue**
-- Supports colour overrides and some font style customisations (bold, italic) for syntax
+- A definition looks different from a use: bold gold for functions, bold orange for types
+- **Tree-sitter** and **LSP semantic tokens** work together: a language server adds what it knows and never makes a definition look like a call
+- Covers the editor, tree-sitter and LSP groups in Neovim's documentation, and the 16 terminal colours
+- Plugins: blink.cmp, copilot.lua, fugitive, gitsigns, indent-blankline, lazy.nvim, local-highlight, log-highlight, lualine, render-markdown, telescope, treesitter-context, undotree
 
 ## Usage
 
-### Lazy
-
-If you don't want any customisations, there's no need to call `setup()`. Simply enable and activate the theme:
+Made for Neovim 0.13, with [lazy.nvim](https://github.com/folke/lazy.nvim):
 
 ```lua
 {
@@ -22,137 +19,19 @@ If you don't want any customisations, there's no need to call `setup()`. Simply 
 
     priority = 1000,
     config = function()
-        -- Activate the theme
-        vim.cmd.colorscheme("finale")
-    end
-}
-```
-
-Colours can be overridden and some formatting (bold, italics) adjusted. You'll need to call `setup()` function for that.
-
-<details>
-<summary>Expand to see configuration options</summary>
-
-### Example configuration
-
-````lua
-{
-    "bartekjaszczak/finale-nvim",
-
-    priority = 1000,
-
-    config = function()
-        require("finale").setup({
-            styles = {
-                -- These are the default styles
-                comments = {
-                    bold = false,
-                    italic = true,
-                },
-                statements = {
-                    bold = true,
-                    italic = false,
-                }, -- Statements that are NOT keywords + preproc statements (include, define) but NOT macros
-                keywords = {
-                    bold = true,
-                    italic = false,
-                },
-                operators = {
-                    bold = false,
-                    italic = false,
-                },
-            },
-            colour_overrides = {
-                -- suggestions = "#FFFFFF", -- Copilot inline suggestions
-                --
-                -- syntax = {
-                --     text = "#FFFFFF",            -- Normal text
-                --     comment = "#FFFFFF",
-                --     comment_special = "#FFFFFF", -- Documentation comments
-                --
-                --     string = "#FFFFFF",          -- String literals
-                --     char = "#FFFFFF",            -- Character literals
-                --     stringspecial = "#FFFFFF",   -- Regex, escape characters and other special parts of the string
-                --
-                --     constant = "#FFFFFF",        -- Constant literals
-                --     enummember = "#FFFFFF",
-                --
-                --     number = "#FFFFFF",    -- Number literals
-                --     boolean = "#FFFFFF",   -- Boolean literals
-                --
-                --     variable = "#FFFFFF",  -- Normal variables
-                --     param = "#FFFFFF",     -- Function parameters
-                --     field = "#FFFFFF",     -- Member variables, properties
-                --     global = "#FFFFFF",    -- Global variables
-                --     static = "#FFFFFF",    -- Static variables
-                --     builtin = "#FFFFFF", -- Built in variables
-                --
-                --     func = "#FFFFFF",      -- Functions
-                --     method = "#FFFFFF",    -- Methods
-                --
-                --     statement = "#FFFFFF", -- Statements (usually overridden by another highlight groups, such as keywords, operators, labels, etc.)
-                --     keyword = "#FFFFFF",
-                --     keyword_flow = "#FFFFFF", -- Keywords related to execution flow, such as conditionals (if, else), loops (for, while), break, continue, goto, etc.
-                --     operator = "#FFFFFF",
-                --
-                --     preproc = "#FFFFFF", -- Preprocessor directives
-                --
-                --     type = "#FFFFFF", -- Types
-                --     type_builtin = "#FFFFFF", -- Built in types, such as int, float, bool (depends on the language)
-                --
-                --     special = "#FFFFFF", -- Special punctuation, parts of comments, special characters in a string, matching parenthesis
-                --
-                --     debug = "#FFFFFF", -- Debugging statements
-                --     error = "#FFFFFF", -- Errors
-                --
-                --     bracket = "#FFFFFF", -- Brackets: (), {}, []
-                --     delimiter = "#FFFFFF", -- Operators such as: +, *, =, sizeof (C/C++), etc.
-                --
-                --     label = "#FFFFFF", -- Labels (cases, default)
-                --     namespace = "#FFFFFF",
-                --     module = "#FFFFFF",
-                --     tag = "#FFFFFF",
-                --     attribute = "#FFFFFF",
-                --
-                --     h1 = "#FFFFFF", -- Headers (HTML, markup, documentation)
-                --     h2 = "#FFFFFF",
-                --     h3 = "#FFFFFF",
-                --     h4 = "#FFFFFF",
-                --     h5 = "#FFFFFF",
-                --     h6 = "#FFFFFF",
-                --     link = "#FFFFFF", -- Links in HTML, markdown, text
-                -- },
-            },
-        })
-
         vim.cmd.colorscheme("finale")
     end,
 }
-````
-
-</details>
-
-### Lualine
-
-```lua
-require("lualine").setup({
-    options = {
-        -- ...
-        theme = "finale"
-        -- ...
-    },
-})
 ```
 
-### Barbecue
+There is nothing to set up. To change a group, set it after the theme:
 
 ```lua
-require("barbecue").setup({
-    -- ...
-    theme = "finale"
-    -- ...
-})
+local colours = require("finale.colours")
+vim.api.nvim_set_hl(0, "Comment", { fg = colours.greys[8] })
 ```
+
+lualine finds the theme by itself; to name it, use `theme = "finale"`.
 
 ## Preview
 
@@ -164,10 +43,10 @@ require("barbecue").setup({
 
 Because it's my 4th Neovim theme this year and I hope it'll be the last one. Forever.
 
-### I'd like to adjust some colours to my liking, how can I do that?
+### The theme has changed a lot, how do I bring back an older one?
 
-Currently there's no settings available. If you feel like you could use colour overrides (or some other custom configuration), feel free to open an issue.
+Pin a tag instead of main: `0.2` has the brighter colours, `setup()` with its overrides, and more plugins; `0.1` is the original.
 
-### The theme has recently undergone some big changes, how do I bring back the original?
+### Where do the colours come from?
 
-Instead of main, pin the "0.1" tag.
+`lua/finale/colours.lua` is generated from a palette I use for my whole desktop, so please don't edit it by hand.

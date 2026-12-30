@@ -1,142 +1,134 @@
-local M = {}
+-- Neovim's own interface: windows, menus, messages, search, diffs, diagnostics. See :help highlight-groups.
+-- A group that is missing here already links to one that is set.
 
-function M.get_highlights(theme)
-    return {
-        -- ColorColumn	Used for the columns set with 'colorcolumn'.
-        ColorColumn = { bg = theme.ui.bg_weak },
-        -- Conceal		Placeholder characters substituted for concealed text (see 'conceallevel').
-        Conceal = { fg = theme.none },
-        -- CurSearch	Used for highlighting a search pattern under the cursor (see 'hlsearch').
-        CurSearch = { fg = theme.ui.bg_neutral, bg = theme.ui.secondary_accent_strong, bold = true },
-        -- Cursor		Character under the cursor.
-        Cursor = { fg = theme.ui.bg_neutral, bg = theme.ui.accent_strong },
-        -- lCursor		Character under the cursor when |language-mapping| is used (see 'guicursor').
-        lCursor = { link = "Cursor" },
-        -- CursorIM	Like Cursor, but used when in IME mode.
-        CursorIM = { link = "Cursor" },
-        -- CursorColumn	Screen-column at the cursor, when 'cursorcolumn' is set.
-        CursorColumn = { link = "CursorLine" },
-        -- CursorLine	Screen-line at the cursor, when 'cursorline' is set. Low-priority if foreground (ctermfg OR guifg) is not set.
-        CursorLine = { bg = theme.ui.bg_weak },
-        -- Directory	Directory names (and other special names in listings).
-        Directory = { fg = theme.ui.accent_weak },
-        -- DiffAdd		Diff mode: Added line. |diff.txt|
-        DiffAdd = { bg = theme.git.add, fg = theme.ui.bg_neutral },
-        -- DiffChange	Diff mode: Changed line. |diff.txt|
-        DiffChange = { bg = theme.git.change, fg = theme.ui.bg_neutral },
-        -- DiffDelete	Diff mode: Deleted line. |diff.txt|
-        DiffDelete = { bg = theme.git.delete, fg = theme.ui.bg_neutral },
-        -- DiffText	Diff mode: Changed text within a changed line. |diff.txt|
-        DiffText = { bg = theme.ui.secondary_accent_weak, fg = theme.ui.bg_neutral },
-        -- EndOfBuffer	Filler lines (~) after the end of the buffer. By default, this is highlighted like |hl-NonText|.
-        EndOfBuffer = { fg = theme.ui.grey_strong },
-        -- TermCursor	Cursor in a focused terminal.
-        -- TermCursorNC	Cursor in an unfocused terminal.
-        -- ErrorMsg	Error messages on the command line.
-        ErrorMsg = { fg = theme.diag.error.fg, bold = true },
-        -- WinSeparator	Separators between window splits.
-        WinSeparator = { fg = theme.ui.accent_weak, bold = true },
-        VertSplit = { link = "WinSeparator" },
-        -- Folded		Line used for closed folds.
-        Folded = { fg = theme.ui.fg, bg = theme.ui.bg_strong },
-        -- FoldColumn	'foldcolumn'
-        FoldColumn = { fg = theme.ui.fg, bg = theme.ui.bg_neutral },
-        -- SignColumn	Column where |signs| are displayed.
-        SignColumn = { fg = theme.ui.fg, bg = theme.ui.bg_neutral },
-        -- IncSearch	'incsearch' highlighting; also used for the text replaced with ":s///c".
-        IncSearch = { link = "CurSearch" },
-        -- Substitute	|:substitute| replacement text highlighting.
-        Substitute = { fg = theme.ui.bg_neutral, bg = theme.ui.special_accent_strong, bold = true },
-        -- LineNr		Line number for ":number" and ":#" commands, and when 'number' or 'relativenumber' option is set.
-        LineNr = { fg = theme.ui.grey_strong, bg = theme.ui.bg_neutral },
-        -- LineNrAbove	Line number for when the 'relativenumber' option is set, above the cursor line.
-        -- LineNrBelow	Line number for when the 'relativenumber' option is set, below the cursor line.
-        -- CursorLineNr	Like LineNr when 'cursorline' is set and 'cursorlineopt' contains "number" or is "both", for the cursor line.
-        CursorLineNr = { fg = theme.ui.accent_strong, bg = theme.ui.bg_neutral, bold = true },
-        -- CursorLineFold	Like FoldColumn when 'cursorline' is set for the cursor line.
-        -- CursorLineSign	Like SignColumn when 'cursorline' is set for the cursor line.
-        -- MatchParen	Character under the cursor or just before it, if it is a paired bracket, and its match. |pi_paren.txt|
-        MatchParen = { fg = theme.syntax.special, bg = theme.ui.bg_strong, bold = true },
-        -- ModeMsg		'showmode' message (e.g., "-- INSERT --").
-        ModeMsg = { fg = theme.ui.fg, bold = true },
-        -- MsgArea		Area for messages and cmdline.
-        MsgArea = { fg = theme.ui.fg, bg = theme.ui.bg_weak },
-        -- MsgSeparator	Separator for scrolled messages |msgsep|.
-        MsgSeparator = { fg = theme.ui.fg, bg = theme.ui.bg_weak },
-        -- MoreMsg		|more-prompt|
-        MoreMsg = { fg = theme.diag.info.fg },
-        -- NonText		'@' at the end of the window, characters from 'showbreak' and other characters that do not really exist in the text (e.g., ">" displayed when a double-wide character doesn't fit at the end of the line). See also |hl-EndOfBuffer|.
-        NonText = { fg = theme.ui.grey_weak },
-        -- Normal		Normal text.
-        Normal = { fg = theme.ui.fg, bg = theme.ui.bg_neutral },
-        -- NormalFloat	Normal text in floating windows.
-        NormalFloat = { fg = theme.ui.fg, bg = theme.ui.bg_neutral },
-        -- FloatBorder	Border of floating windows.
-        FloatBorder = { fg = theme.ui.accent_weak, bg = theme.ui.bg_neutral },
-        -- FloatTitle	Title of floating windows.
-        FloatTitle = { fg = theme.ui.accent_strong, bg = theme.ui.bg_neutral, bold = true },
-        -- FloatFooter	Footer of floating windows.
-        FloatFooter = { fg = theme.ui.fg, bg = theme.ui.bg_neutral },
-        -- NormalNC	Normal text in non-current windows.
+return function(c)
+    local grey, roles, states, diff = c.greys, c.roles, c.states, c.diff
+    local row, selection = states.row, { bg = states.selection.background, fg = states.selection.text }
+
+    local groups = {
+        -- Text and windows
+        Normal = { fg = grey[9], bg = grey[2] },
         NormalNC = { link = "Normal" },
-        -- Pmenu		Popup menu: Normal item.
-        Pmenu = { fg = theme.ui.fg, bg = theme.ui.bg_neutral },
-        -- PmenuSel	Popup menu: Selected item.
-        PmenuSel = { fg = theme.ui.bg_neutral, bg = theme.ui.accent_strong },
-        -- PmenuSbar	Popup menu: Scrollbar.
-        PmenuSbar = { bg = theme.ui.bg_weak },
-        -- PmenuThumb	Popup menu: Thumb of the scrollbar.
-        PmenuThumb = { bg = theme.ui.accent_weak },
-        -- Question	|hit-enter| prompt and yes/no questions.
-        Question = { link = "MoreMsg" },
-        -- QuickFixLine	Current |quickfix| item in the quickfix window. Combined with |hl-CursorLine| when the cursor is there.
-        QuickFixLine = { link = "CurSearch" },
-        -- Search		Last search pattern highlighting (see 'hlsearch'). Also used for similar items that need to stand out.
-        Search = { link = "CurSearch" },
-        -- SpecialKey	Unprintable characters: Text displayed differently from what it really is. But not 'listchars' whitespace. |hl-Whitespace|
-        SpecialKey = { fg = theme.ui.grey_strong },
-        -- SpellBad	Word that is not recognized by the spellchecker. |spell| Combined with the highlighting used otherwise.
-        SpellBad = { underdouble = true, sp = theme.diag.error.fg },
-        -- SpellCap	Word that should start with a capital. |spell| Combined with the highlighting used otherwise.
-        SpellCap = { underdouble = true, sp = theme.diag.hint.fg },
-        -- SpellLocal	Word that is recognized by the spellchecker as one that is used in another region. |spell| Combined with the highlighting used otherwise.
-        SpellLocal = { underdouble = true, sp = theme.diag.hint.fg },
-        -- SpellRare	Word that is recognized by the spellchecker as one that is hardly ever used. |spell| Combined with the highlighting used otherwise.
-        SpellRare = { underdouble = true, sp = theme.diag.hint.fg },
-        -- StatusLine	Status line of current window.
-        StatusLine = { fg = theme.ui.accent_weak, bg = theme.ui.bg_strong },
-        -- StatusLineNC	Status lines of not-current windows. Note: If this is equal to "StatusLine", Vim will use "^^^" in the status line of the current window.
-        StatusLineNC = { fg = theme.ui.fg, bg = theme.ui.bg_strong },
-        -- TabLine		Tab pages line, not active tab page label.
-        TabLine = { bg = theme.ui.bg_weak, fg = theme.ui.grey_strong },
-        -- TabLineFill	Tab pages line, where there are no labels.
-        TabLineFill = { bg = theme.ui.bg_neutral },
-        -- TabLineSel	Tab pages line, active tab page label.
-        TabLineSel = { fg = theme.ui.accent_weak, bg = theme.ui.grey_weak, bold = true },
-        -- Title		Titles for output from ":set all", ":autocmd" etc.
-        Title = { fg = theme.ui.accent_strong, bold = true },
-        -- Visual		Visual mode selection.
-        Visual = { bg = theme.ui.secondary_accent_weak, fg = theme.ui.bg_neutral },
-        -- VisualNOS	Visual mode selection when vim is "Not Owning the Selection".
-        VisualNOS = { link = "Visual" },
-        -- WarningMsg	Warning messages.
-        WarningMsg = { fg = theme.diag.warn.fg },
-        -- Whitespace	"nbsp", "space", "tab", "multispace", "lead" and "trail" in 'listchars'.
-        Whitespace = { fg = theme.ui.bg_weak },
-        -- WildMenu	Current match in 'wildmenu' completion.
-        WildMenu = { link = "Pmenu" },
-        -- WinBar		Window bar of current window.
-        Winbar = { fg = theme.ui.bg_neutral, bg = "NONE" },
-        -- WinBarNC	Window bar of not-current windows.
-        WinbarNC = { fg = theme.ui.bg_neutral, bg = "NONE" },
+        WinSeparator = { fg = grey[6] },
+        StatusLine = { fg = grey[9], bg = grey[1] },
+        StatusLineNC = { fg = grey[8], bg = grey[1] },
+        WinBar = { fg = grey[9], bold = true },
+        WinBarNC = { fg = grey[8] },
+        TabLine = { fg = grey[8], bg = grey[3] },
+        TabLineFill = { bg = grey[1] },
+        TabLineSel = { fg = grey[1], bg = roles.accent.main, bold = true },
 
-        -- SignColumnSB = { link = "SignColumn" },
-        -- NormalSB = { link = "Normal" },
+        -- Floating windows
+        NormalFloat = { fg = grey[9], bg = grey[2] },
+        FloatBorder = { fg = roles.accent.dark, bg = grey[2] },
+        FloatTitle = { fg = roles.accent.main, bg = grey[2], bold = true },
+        FloatShadow = { bg = grey[1], blend = 80 },
+        FloatShadowThrough = { bg = grey[1], blend = 100 },
+        FloatFooter = { fg = grey[8], bg = grey[2] },
 
-        healthError = { fg = theme.diag.error.fg },
-        healthSuccess = { fg = theme.diag.ok.fg },
-        healthWarning = { fg = theme.diag.warn.fg },
+        -- The line and the columns
+        CursorLine = { bg = grey[3] },
+        CursorColumn = { link = "CursorLine" },
+        ColorColumn = { bg = grey[3] },
+        LineNr = { fg = grey[6] },
+        CursorLineNr = { fg = roles.accent.main, bold = true },
+        SignColumn = { fg = grey[8] },
+        FoldColumn = { fg = grey[7] },
+        Folded = { fg = grey[8], bg = grey[3] },
+
+        -- The cursor and the selection
+        Cursor = { fg = grey[1], bg = roles.accent.main },
+        lCursor = { link = "Cursor" },
+        TermCursor = { link = "Cursor" },
+        Visual = selection,
+        MatchParen = { fg = roles.accent.main, bg = grey[5], bold = true },
+        SnippetTabstop = { bg = grey[4] },
+        SnippetTabstopActive = { bg = grey[5] },
+
+        -- Search
+        Search = { fg = grey[10], bg = roles.accent.fill },
+        CurSearch = { fg = grey[1], bg = roles.accent.main, bold = true },
+        Substitute = { fg = grey[1], bg = roles.second_accent.main, bold = true },
+        qfFileName = { link = "Directory" },
+        qfLineNr = { fg = grey[8] },
+        QuickFixLine = { fg = row.unfocused_text, bg = row.unfocused },
+
+        -- Signs that are not in the text
+        NonText = { fg = grey[6] },
+        EndOfBuffer = { fg = grey[5] },
+        Whitespace = { fg = grey[4] },
+        SpecialKey = { fg = grey[7] },
+        Conceal = { fg = grey[7] },
+        Dimmed = { fg = grey[7] },
+
+        -- Completion menu
+        Pmenu = { fg = grey[9], bg = grey[2] },
+        PmenuBorder = { link = "FloatBorder" },
+        PmenuSel = { fg = row.selected_text, bg = row.selected },
+        PmenuKind = { fg = grey[8] },
+        PmenuExtra = { fg = grey[8] },
+        PmenuMatch = { fg = roles.accent.main, bold = true },
+        PmenuMatchSel = { fg = row.selected_text, bold = true, underline = true },
+        PmenuSbar = { bg = grey[3] },
+        PmenuThumb = { bg = grey[6] },
+        ComplMatchIns = { fg = grey[7] },
+        PreInsert = { fg = grey[7] },
+
+        -- Messages
+        MsgArea = { fg = grey[9] },
+        ModeMsg = { fg = grey[10], bold = true },
+        MoreMsg = { fg = roles.information.main },
+        Question = { fg = roles.information.main },
+        ErrorMsg = { fg = roles.error.main, bold = true },
+        WarningMsg = { fg = roles.warning.main },
+        StdoutMsg = { fg = grey[9] },
+        OkMsg = { fg = roles.success.main },
+        Title = { fg = roles.accent.main, bold = true },
+        Directory = { fg = roles.accent.light },
+
+        -- Spelling
+        SpellBad = { sp = roles.error.main, underdouble = true },
+        SpellCap = { sp = roles.information.main, underdouble = true },
+        SpellLocal = { sp = roles.information.main, underdouble = true },
+        SpellRare = { sp = roles.information.main, underdouble = true },
+
+        -- Diffs: two files side by side, then one after the other
+        DiffAdd = { bg = diff.added.line },
+        DiffChange = { bg = diff.changed.line },
+        DiffDelete = { fg = diff.removed.sign, bg = diff.removed.line },
+        DiffText = { fg = diff.changed.words_text, bg = diff.changed.words },
+        Added = { fg = diff.added.sign },
+        Changed = { fg = roles.information.main },
+        Removed = { fg = diff.removed.sign },
+        diffFile = { fg = grey[10], bold = true },
+        diffOldFile = { link = "Removed" },
+        diffNewFile = { link = "Added" },
+        diffLine = { fg = roles.second_accent.main },
+        diffIndexLine = { fg = grey[7] },
+
+        -- The language server
+        LspReferenceText = { bg = grey[5] },
+        LspReferenceWrite = { bg = grey[5], underline = true },
+        LspSignatureActiveParameter = { fg = roles.accent.main, bold = true, underline = true },
+        LspInlayHint = { fg = grey[7] },
+        LspCodeLens = { fg = grey[7] },
+
+        -- The built-in debugger (:help terminal-debug)
+        debugPC = { bg = roles.information.tint },
+        debugBreakpoint = { fg = grey[1], bg = roles.error.main },
+
+        DiagnosticUnnecessary = { sp = grey[7], undercurl = true },
+        DiagnosticDeprecated = { strikethrough = true },
     }
-end
 
-return M
+    for name, role in pairs({ Error = "error", Warn = "warning", Info = "information", Hint = "hint", Ok = "success" }) do
+        local colour = roles[role]
+        local front = role == "hint" and colour.light or colour.main
+        groups["Diagnostic" .. name] = { fg = front }
+        groups["DiagnosticUnderline" .. name] = { sp = front, undercurl = true }
+        groups["DiagnosticVirtualText" .. name] = { fg = colour.light, bg = colour.tint }
+        groups["DiagnosticVirtualLines" .. name] = { fg = colour.light, bg = colour.tint }
+    end
+
+    return groups
+end

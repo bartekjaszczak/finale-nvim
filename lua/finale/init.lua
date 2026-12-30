@@ -1,58 +1,45 @@
 local M = {}
 
-M.options = {
-    styles = {
-        comments = {
-            bold = false,
-            italic = true,
-        },
-        statements = {
-            bold = true,
-            italic = false,
-        }, -- Statements that are NOT keywords + preproc statements (include, define) but NOT macros
-        keywords = {
-            bold = true,
-            italic = false,
-        },
-        operators = {
-            bold = false,
-            italic = false,
-        },
-    },
-    colour_overrides = {},
-}
-
-function M.setup(opts)
-    opts = opts or {}
-    M.options = vim.tbl_deep_extend("force", M.options, opts)
-end
-
-local function set_highlights(theme)
-    local highlights = require("finale.highlights").get_highlights(theme)
-    for hl, opts in pairs(highlights) do
-        vim.api.nvim_set_hl(0, hl, opts)
-    end
+--- clangd marks every variable outside a function as global, constants too, and a highlight group cannot ask for two
+--- modifiers at once. So constants get their own group here, on top of the ones Neovim sets.
+local function mark_global_constants()
+    vim.api.nvim_create_autocmd("LspTokenUpdate", {
+        group = vim.api.nvim_create_augroup("finale", { clear = true }),
+        callback = function(event)
+            if vim.g.colors_name ~= "finale" then
+                return
+            end
+            local token = event.data.token
+            local modifiers = token.modifiers
+            if token.type == "variable" and modifiers.readonly and (modifiers.globalScope or modifiers.fileScope) then
+                vim.lsp.semantic_tokens.highlight_token(
+                    token,
+                    event.buf,
+                    event.data.client_id,
+                    "@constant",
+                    { priority = 128 }
+                )
+            end
+        end,
+    })
 end
 
 function M.load()
-    -- Reset colour scheme
-    if vim.g.colors_name then
-        vim.cmd("hi clear")
-    end
-    if vim.fn.exists("syntax_on") then
-        vim.cmd("syntax reset")
-    end
-
-    -- Settings
+    vim.cmd("highlight clear")
     vim.o.termguicolors = true
     vim.g.colors_name = "finale"
 
-    -- Enable highlights
     local colours = require("finale.colours")
-    local theme = require("finale.theme")
-    theme = theme.get_theme(colours, M.options)
+    for _, part in ipairs({ "editor", "syntax", "plugins" }) do
+        for group, look in pairs(require("finale.highlights." .. part)(colours)) do
+            vim.api.nvim_set_hl(0, group, look)
+        end
+    end
+    for slot, colour in pairs(colours.terminal) do
+        vim.g["terminal_color_" .. slot] = colour
+    end
 
-    set_highlights(theme)
+    mark_global_constants()
 end
 
 return M

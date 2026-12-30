@@ -1,266 +1,110 @@
-local M = {}
+-- Plugins. Most of their groups link to Neovim's own by themselves; these are the ones that need more.
 
-function M.get_highlights(theme)
-    return {
-        -- Blink
-        BlinkCmpMenu = { link = "NormalFloat" },
+return function(c)
+    local code, grey, roles, states, diff = c.code, c.greys, c.roles, c.states, c.diff
+
+    local groups = {
+        -- blink.cmp
         BlinkCmpMenuBorder = { link = "FloatBorder" },
-        BlinkCmpMenuSelection = { link = "PmenuSel" },
-        BlinkCmpScrollBarThumb = { link = "PmenuThumb" },
-        BlinkCmpScrollBarGutter = { link = "PmenuSbar" },
-        BlinkCmpLabel = { fg = theme.ui.fg },
-        BlinkCmpLabelDeprecated = { fg = theme.ui.grey_strong, strikethrough = true },
-        BlinkCmpLabelMatch = { fg = theme.ui.secondary_accent_strong, bold = true },
-        BlinkCmpKind = { fg = theme.ui.fg },
-        BlinkCmpKindClass = { link = "Type" },
-        -- BlinkCmpKindColor = {},
-        BlinkCmpKindConstant = { link = "Constant" },
-        BlinkCmpKindConstructor = { link = "@constructor" },
-        BlinkCmpKindEnum = { link = "Type" },
-        BlinkCmpKindEnumMember = { link = "@lsp.type.enumMember" },
-        -- BlinkCmpKindEvent = {},
-        BlinkCmpKindField = { link = "@field" },
-        BlinkCmpKindFile = { link = "Directory" },
-        BlinkCmpKindFolder = { link = "Directory" },
-        BlinkCmpKindFunction = { link = "Function" },
-        BlinkCmpKindInterface = { link = "Type" },
-        BlinkCmpKindKeyword = { link = "@keyword" },
-        BlinkCmpKindMethod = { link = "@method" },
-        BlinkCmpKindModule = { link = "@include" },
-        BlinkCmpKindOperator = { link = "Operator" },
-        BlinkCmpKindProperty = { link = "@property" },
-        BlinkCmpKindReference = { link = "Type" },
-        BlinkCmpKindSnippet = { fg = theme.syntax.keyword },
-        BlinkCmpKindStruct = { link = "Type" },
-        BlinkCmpKindText = { fg = theme.ui.fg },
-        BlinkCmpKindTypeParameter = { link = "Type" },
-        -- BlinkCmpKindUnit = {},
-        BlinkCmpKindValue = { link = "String" },
-        BlinkCmpKindVariable = { link = "@variable" },
-        BlinkCmpSource = { link = "NonText" },
-        BlinkCmpGhostText = { link = "Comment" },
-        BlinkCmpDoc = { link = "NormalFloat" },
         BlinkCmpDocBorder = { link = "FloatBorder" },
+        BlinkCmpDocSeparator = { link = "FloatBorder" },
         BlinkCmpDocCursorLine = { link = "CursorLine" },
-        BlinkCmpSignatureHelp = { link = "NormalFloat" },
         BlinkCmpSignatureHelpBorder = { link = "FloatBorder" },
-        BlinkCmpSignatureHelpActiveParameter = { bg = theme.diag.warn.fg, fg = theme.ui.bg_neutral, bold = true },
+        BlinkCmpLabelMatch = { link = "PmenuMatch" },
+        BlinkCmpLabelDeprecated = { fg = grey[7], strikethrough = true },
 
-        -- Codeium
-        CodeiumSuggestion = { fg = theme.suggestions },
+        -- copilot.lua
+        CopilotSuggestion = { fg = grey[7] },
+        CopilotAnnotation = { fg = grey[7] },
 
-        -- Copilot
-        CopilotAnnotation = { fg = theme.suggestions },
-        CopilotSuggestion = { fg = theme.suggestions },
+        -- gitsigns.nvim; the previews are one file after the other, so a changed word is an added or a removed one
+        GitSignsAdd = { link = "Added" },
+        GitSignsChange = { link = "Changed" },
+        GitSignsDelete = { link = "Removed" },
+        GitSignsAddPreview = { bg = diff.added.line },
+        GitSignsDeletePreview = { bg = diff.removed.line },
+        GitSignsDeleteVirtLn = { bg = diff.removed.line },
+        GitSignsAddInline = { fg = diff.added.words_text, bg = diff.added.words },
+        GitSignsDeleteInline = { fg = diff.removed.words_text, bg = diff.removed.words },
+        GitSignsChangeInline = { link = "DiffText" },
+        GitSignsCurrentLineBlame = { fg = grey[7] },
 
-        -- GitSigns
-        GitSignsAdd = { fg = theme.git.add },
-        GitSignsChange = { fg = theme.git.change },
-        GitSignsDelete = { fg = theme.git.delete },
+        -- indent-blankline.nvim
+        IblIndent = { fg = grey[4] },
+        IblWhitespace = { fg = grey[4] },
+        IblScope = { fg = grey[7] },
 
-        -- Indent-blankline
-        IndentBlanklineChar = { fg = theme.ui.bg_weak },
-        IndentBlanklineSpaceChar = { fg = theme.ui.bg_weak },
-        IndentBlanklineSpaceCharBlankline = { fg = theme.ui.bg_weak },
-        IndentBlanklineContextChar = { fg = theme.ui.special_accent_strong },
-        IndentBlanklineContextStart = { sp = theme.ui.special_accent_strong, underline = true },
-        IblIndent = { fg = theme.ui.bg_weak },
-        IblWhitespace = { fg = theme.ui.bg_weak },
-        IblScope = { fg = theme.ui.special_accent_strong },
+        -- lazy.nvim
+        LazyButton = { fg = grey[9], bg = states.plain_button.hovered },
+        LazyButtonActive = { fg = states.main_button.text, bg = states.main_button.background, bold = true },
+        LazyH1 = { fg = states.main_button.text, bg = states.main_button.background, bold = true },
+        LazySpecial = { fg = roles.accent.main },
+        LazyDimmed = { fg = grey[7] },
+        LazyProp = { fg = grey[7] },
 
-        -- Lazy
-        LazySpecial = { fg = theme.ui.secondary_accent_strong },
-        LazyButtonActive = { fg = theme.ui.fg, bg = theme.ui.grey_weak },
+        -- local-highlight.nvim: the word under the cursor, elsewhere in the file
+        LocalHighlight = { bg = grey[5] },
 
-        -- Local-highlight.nvim
-        LocalHighlight = { bg = theme.ui.highlight },
+        -- render-markdown.nvim
+        RenderMarkdownCode = { bg = grey[3] },
+        RenderMarkdownCodeInline = { fg = c.hues.gold.light, bg = grey[3] },
+        RenderMarkdownBullet = { link = "@markup.list" },
+        RenderMarkdownDash = { fg = grey[6] },
+        RenderMarkdownTableHead = { fg = grey[6] },
+        RenderMarkdownTableRow = { fg = grey[6] },
 
-        -- Lsp-signature
-        LspSignatureActiveParameter = { bg = theme.diag.warn.fg, fg = theme.ui.bg_neutral, bold = true },
+        -- telescope.nvim
+        TelescopeBorder = { link = "FloatBorder" },
+        TelescopeTitle = { link = "FloatTitle" },
+        TelescopeSelection = { link = "PmenuSel" },
+        TelescopeMatching = { link = "PmenuMatch" },
+        TelescopeMultiSelection = { fg = roles.second_accent.main },
+        TelescopePromptPrefix = { fg = roles.accent.main },
+        TelescopePreviewLine = { fg = states.row.unfocused_text, bg = states.row.unfocused },
 
-        -- Mason
-        MasonHeader = { fg = theme.ui.accent_strong },
-        MasonHeaderSecondary = { fg = theme.ui.secondary_accent_strong },
-        MasonHeading = { fg = theme.ui.fg },
+        -- nvim-treesitter-context
+        TreesitterContext = { bg = grey[3] },
+        TreesitterContextLineNumber = { fg = grey[7], bg = grey[3] },
 
-        MasonHighlight = { fg = theme.ui.accent_strong },
-        MasonHighlightBlock = { fg = theme.ui.accent_strong, bg = theme.ui.grey_weak },
-        MasonHighlightBlockBold = { fg = theme.ui.accent_strong, bg = theme.ui.grey_weak, bold = true },
-        MasonHighlightBlockBoldSecondary = {
-            fg = theme.ui.secondary_accent_strong,
-            bg = theme.ui.grey_weak,
-            bold = true,
-        },
-        MasonHighlightBlockSecondary = { fg = theme.ui.secondary_accent_strong, bg = theme.ui.grey_weak },
-        MasonHighlightSecondary = { fg = theme.ui.secondary_accent_strong },
+        -- undotree
+        UndotreeNode = { fg = grey[8] },
+        UndotreeNodeCurrent = { fg = roles.accent.main, bold = true },
+        UndotreeCurrent = { fg = roles.accent.main, bold = true },
+        UndotreeNext = { fg = roles.information.main },
+        UndotreeHead = { fg = roles.success.main },
+        UndotreeBranch = { fg = grey[6] },
+        UndotreeSeq = { fg = grey[9] },
+        UndotreeTimeStamp = { fg = grey[7] },
+        UndotreeSavedSmall = { fg = roles.success.main },
+        UndotreeSavedBig = { fg = roles.success.main, bold = true },
 
-        MasonMuted = { fg = theme.ui.special_accent_weak },
-        MasonMutedBlock = { fg = theme.ui.special_accent_weak, bg = theme.ui.grey_weak },
-        MasonMutedBlockBold = { fg = theme.ui.special_accent_strong, bg = theme.ui.grey_weak, bold = true },
+        -- vim-fugitive
+        fugitiveHeader = { fg = grey[8] },
+        fugitiveHeading = { link = "Title" },
+        fugitiveUntrackedHeading = { fg = roles.information.main, bold = true },
+        fugitiveUnstagedHeading = { fg = roles.warning.main, bold = true },
+        fugitiveStagedHeading = { fg = roles.success.main, bold = true },
+        fugitiveSymbolicRef = { fg = roles.accent.main },
+        fugitiveHash = { fg = roles.second_accent.main },
 
-        MasonNormal = { bg = theme.ui.bg_weak },
-        MasonWarning = { link = "WarningMsg" },
-        MasonError = { link = "ErrorMsg" },
-        MasonLink = { link = "MasonHighlight" },
-
-        -- Nvim-bfq
-        -- BqfPreviewFloat = {},
-        BqfPreviewBorder = { fg = theme.ui.accent_weak, bg = theme.ui.bg_neutral },
-        -- BqfPreviewTitle = {},
-        -- BqfPreviewThumb = {},
-        -- BqfPreviewSbar = {},
-        -- BqfPreviewCursor = {},
-        -- BqfPreviewCursorLine = {},
-        -- BqfPreviewRange = {},
-        -- BqfPreviewBufLabel = {},
-        -- BqfSign = {},
-
-        -- Nvim-cmp
-        CmpDocumentation = { link = "NormalFloat" },
-        CmpDocumentationBorder = { link = "FloatBorder" },
-        CmpGhostText = { link = "Comment" },
-        CmpCompletion = { link = "NormalFloat" },
-        CmpCompletionSel = { link = "PmenuSel" },
-        CmpCompletionBorder = { link = "CmpDocumentationBorder" },
-        CmpCompletionThumb = { link = "PmenuThumb" },
-        CmpCompletionSbar = { link = "PmenuSbar" },
-        CmpItemAbbr = { fg = theme.ui.fg },
-        CmpItemAbbrDeprecated = { fg = theme.ui.grey_strong, strikethrough = true },
-        CmpItemAbbrMatch = { fg = theme.ui.secondary_accent_strong, bold = true },
-        CmpItemAbbrMatchFuzzy = { link = "CmpItemAbbrMatch" },
-        CmpItemKindDefault = { fg = theme.ui.fg },
-        CmpItemMenu = { fg = theme.ui.fg },
-
-        CmpItemKind = { fg = theme.ui.fg }, -- Default
-
-        CmpItemKindClass = { link = "Type" },
-        -- CmpItemKindColor = {},
-        CmpItemKindConstant = { link = "Constant" },
-        CmpItemKindConstructor = { link = "@constructor" },
-        CmpItemKindEnum = { link = "Type" },
-        CmpItemKindEnumMember = { link = "@lsp.type.enumMember" },
-        -- CmpItemKindEvent = {},
-        CmpItemKindField = { link = "@field" },
-        CmpItemKindFile = { link = "Directory" },
-        CmpItemKindFolder = { link = "Directory" },
-        CmpItemKindFunction = { link = "Function" },
-        CmpItemKindInterface = { link = "Type" },
-        CmpItemKindKeyword = { link = "@keyword" },
-        CmpItemKindMethod = { link = "@method" },
-        CmpItemKindModule = { link = "@include" },
-        CmpItemKindOperator = { link = "Operator" },
-        CmpItemKindProperty = { link = "@property" },
-        CmpItemKindReference = { link = "Type" },
-        CmpItemKindSnippet = { fg = theme.syntax.keyword },
-        CmpItemKindStruct = { link = "Type" },
-        CmpItemKindText = { fg = theme.ui.fg },
-        CmpItemKindTypeParameter = { link = "Type" },
-        -- CmpItemKindUnit = {},
-        CmpItemKindValue = { link = "String" },
-        CmpItemKindVariable = { link = "@variable" },
-
-        CmpItemKindCopilot = { fg = theme.suggestions },
-        CmpItemKindCodeium = { fg = theme.suggestions },
-        CmpItemKindTabNine = { fg = theme.suggestions },
-
-        -- Nvim-spectre
-        SpectreBody = { link = "WinSeparator" },
-        SpectreBorder = { link = "FloatBorder" },
-        SpectreDir = { link = "Directory" },
-        SpectreFile = { link = "FloatTitle" },
-        SpectreHeader = { link = "Comment" },
-        SpectreReplace = { link = "DiffAdd" },
-        SpectreSearch = { link = "DiffDelete" },
-
-        -- Nvim-surround
-        -- NvimSurroundHighlight = { link = "Visual" },
-
-        -- Pounce
-        PounceUnmatched = { link = "None" },
-        PounceAcceptBest = { link = "Substitute" },
-        PounceCursorAcceptBest = { link = "Substitute" },
-        PounceAccept = { link = "CurSearch" },
-        PounceCursorAccept = { link = "CurSearch" },
-        PounceCursor = { link = "Cursor" },
-        PounceMatch = { link = "Visual" },
-        PounceGap = { bg = theme.ui.accent_weak, fg = theme.ui.bg_neutral },
-        PounceCursorGap = { bg = theme.ui.grey_strong, fg = theme.ui.bg_neutral },
-
-        -- Symbols-outline
-        FocusedSymbol = { fg = theme.diag.info.fg, bg = theme.diag.info.bg },
-        SymbolsOutlineConnector = { fg = theme.ui.accent_weak },
-
-        -- Telescope
-        TelescopeNormal = { fg = theme.ui.fg, bg = theme.ui.bg_neutral },
-        TelescopeBorder = { link = "Normal" },
-        TelescopeSelection = { bg = theme.ui.grey_weak },
-        TelescopeSelectionCaret = { bg = theme.ui.grey_weak },
-        TelescopeResultsClass = { link = "Type" },
-        TelescopeResultsStruct = { link = "Type" },
-        TelescopeResultsField = { link = "@field" },
-        TelescopeResultsMethod = { link = "@method" },
-        TelescopeResultsVariable = { link = "@variable" },
-        TelescopeMatching = { fg = theme.ui.special_accent_strong, bold = true },
-
-        -- Todo-comments
-        Todo = { link = "TodoBgTODO" },
-        TodoFgTODO = { fg = theme.diag.info.fg },
-        TodoBgTODO = { fg = theme.ui.bg_neutral, bg = theme.diag.info.fg },
-        TodoSignTODO = { fg = theme.diag.info.fg, bg = theme.ui.bg_neutral },
-        TodoFgFIX = { fg = theme.diag.error.fg },
-        TodoBgFIX = { fg = theme.ui.bg_neutral, bg = theme.diag.error.fg },
-        TodoSignFIX = { fg = theme.diag.error.fg, bg = theme.ui.bg_neutral },
-        TodoFgHACK = { fg = theme.diag.warn.fg },
-        TodoBgHACK = { fg = theme.ui.bg_neutral, bg = theme.diag.warn.fg },
-        TodoSignHACK = { fg = theme.diag.warn.fg, bg = theme.ui.bg_neutral },
-        TodoFgNOTE = { fg = theme.diag.hint.fg },
-        TodoBgNOTE = { fg = theme.ui.bg_neutral, bg = theme.diag.hint.fg },
-        TodoSignNOTE = { fg = theme.diag.hint.fg, bg = theme.ui.bg_neutral },
-        TodoFgPERF = { fg = theme.diag.warn.fg },
-        TodoBgPERF = { fg = theme.ui.bg_neutral, bg = theme.diag.warn.fg },
-        TodoSignPERF = { fg = theme.diag.warn.fg, bg = theme.ui.bg_neutral },
-        TodoFgTEST = { fg = theme.diag.hint.fg },
-        TodoBgTEST = { fg = theme.ui.bg_neutral, bg = theme.diag.hint.fg },
-        TodoSignTEST = { fg = theme.diag.hint.fg, bg = theme.ui.bg_neutral },
-        TodoFgWARN = { fg = theme.diag.warn.fg },
-        TodoBgWARN = { fg = theme.ui.bg_neutral, bg = theme.diag.warn.fg },
-        TodoSignWARN = { fg = theme.diag.warn.fg, bg = theme.ui.bg_neutral },
-
-        -- Treesitter-context
-        TreesitterContext = { bg = theme.ui.bg_weak },
-        TreesitterContextLineNumber = { fg = theme.ui.accent_weak, bg = theme.ui.bg_weak },
-        -- TreesitterContextBottom = {},
-
-        -- Undotree
-        UndotreeBranch = { fg = theme.diag.ok.fg },
-        UndotreeCurrent = { fg = theme.diag.error.fg, bold = true },
-        UndotreeFirstNode = { fg = theme.diag.hint.fg },
-        UndotreeHead = { fg = theme.diag.hint.fg, bold = true },
-        UndotreeHelp = { fg = theme.ui.accent_weak },
-        UndotreeHelpKey = { fg = theme.diag.warn.fg },
-        UndotreeHelpTitle = { fg = theme.diag.error.fg },
-        UndotreeNext = { fg = theme.diag.error.fg },
-        UndotreeNode = { fg = theme.diag.ok.fg },
-        UndotreeNodeCurrent = { fg = theme.diag.error.fg, bold = true },
-        UndotreeSavedBig = { fg = theme.diag.warn.fg, bold = true },
-        UndotreeSavedSmall = { fg = theme.diag.warn.fg },
-        UndotreeSeq = { fg = theme.ui.accent_weak },
-        UndotreeTimeStamp = { fg = theme.ui.grey_strong },
-
-        -- Render-markdown
-        RenderMarkdownH1 = { fg = theme.syntax.h1, bg = theme.ui.bg_neutral },
-        RenderMarkdownH1Bg = { bg = theme.syntax.h1, fg = theme.ui.bg_neutral },
-        RenderMarkdownH2 = { fg = theme.syntax.h2, bg = theme.ui.bg_neutral },
-        RenderMarkdownH2Bg = { bg = theme.syntax.h2, fg = theme.ui.bg_neutral },
-        RenderMarkdownH3 = { fg = theme.syntax.h3, bg = theme.ui.bg_neutral },
-        RenderMarkdownH3Bg = { bg = theme.syntax.h3, fg = theme.ui.bg_neutral },
-        RenderMarkdownH4 = { fg = theme.syntax.h4, bg = theme.ui.bg_neutral },
-        RenderMarkdownH4Bg = { bg = theme.syntax.h4, fg = theme.ui.bg_neutral },
-        RenderMarkdownH5 = { fg = theme.syntax.h5, bg = theme.ui.bg_neutral },
-        RenderMarkdownH5Bg = { bg = theme.syntax.h5, fg = theme.ui.bg_neutral },
-        RenderMarkdownH6 = { fg = theme.syntax.h6, bg = theme.ui.bg_neutral },
-        RenderMarkdownH6Bg = { bg = theme.syntax.h6, fg = theme.ui.bg_neutral },
+        -- log-highlight.nvim
+        LogGreen = { fg = roles.success.main },
+        LogBlue = { fg = roles.information.main },
     }
-end
 
-return M
+    local kinds = {
+        type = { "Class", "Struct", "Interface", "Enum", "TypeParameter" },
+        function_call = { "Function", "Method", "Constructor" },
+        enum_value = { "EnumMember" },
+        constant = { "Constant", "Value", "Unit" },
+        keyword = { "Keyword", "Module", "Operator" },
+        macro = { "Snippet" },
+    }
+    for group, names in pairs(kinds) do
+        for _, name in ipairs(names) do
+            groups["BlinkCmpKind" .. name] = { fg = code[group].fg }
+        end
+    end
+
+    return groups
+end
