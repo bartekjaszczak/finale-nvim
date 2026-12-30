@@ -49,4 +49,4 @@ Pin a tag instead of main: `0.2` has the brighter colours, `setup()` with its ov
 
 ### Where do the colours come from?
 
-`lua/finale/colours.lua` is generated from a palette I use for my whole desktop, so please don't edit it by hand.
+`lua/finale/colours.lua` is generated from a palette I use for my whole desktop.
